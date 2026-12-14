@@ -56,6 +56,7 @@ function Format-XML {
 	$sw = New-Object System.IO.StringWriter
 	$xmlsettings = New-Object System.Xml.XmlWriterSettings
 	$xmlsettings.NewLineHandling = "Entitize"
+	$xmlsettings.OmitXmlDeclaration = $true
 		# this is the setting that keeps new lines encoded vs converting to CRLF
 	if ($indentation) {
 		$xmlsettings.Indent = $true
@@ -84,6 +85,7 @@ function Unformat-XML {
 	$sw = New-Object System.IO.StringWriter
 	$xmlsettings = New-Object System.Xml.XmlWriterSettings
 	$xmlsettings.NewLineHandling = "Entitize"
+	$xmlsettings.OmitXmlDeclaration = $true
 	$writer = [System.Xml.Xmlwriter]::Create($sw, $xmlsettings)
 	$xmldoc.WriteContentTo($writer)
 	$writer.Flush()
@@ -211,8 +213,15 @@ elseif ([System.Windows.Forms.Clipboard]::ContainsData("Mac-XMSC"))
 	$fromFormat = "Mac-XMSC"
 	$formatType = "Script"
 }
+elseif ([System.Windows.Forms.Clipboard]::ContainsData("Mac-XMTH"))
+{
+	# FileMaker 21.1 and later
+	$fromFormat = "Mac-XMTH"
+	$formatType = "Theme"
+}
 elseif ([System.Windows.Forms.Clipboard]::ContainsData("Mac-"))
 {
+	# FileMaker 20.3 and earlier
 	$fromFormat = "Mac-"
 	$formatType = "Theme"
 }
@@ -275,13 +284,24 @@ if (! $fromFormat)
 		{
 			$toFormat = "Mac-XMSC"
 		}
-		elseif ($formatType -eq "Group") # script folder
+		elseif ($formatType -eq "Group") # a folder of scripts or custom functions
 		{
-			$toFormat = "Mac-XMSC"
+			# The first object that isn't a folder decides, looking into folders in folders, as
+			# FmClipTools does. A folder with only folders in it is pasted as scripts.
+			$firstObject = $result.Node.SelectSingleNode("/*/descendant::*[local-name() != 'Group' and not(ancestor::*[parent::*][local-name() != 'Group'])][1]")
+			if ($firstObject -and $firstObject.LocalName -eq "CustomFunction")
+			{
+				$toFormat = "Mac-XMFN"
+			}
+			else
+			{
+				$toFormat = "Mac-XMSC"
+			}
 		}
 		elseif ($formatType -eq "Theme")
 		{
-			$toFormat = "Mac-"
+			# also written as "Mac-": see below
+			$toFormat = "Mac-XMTH"
 		}
 		elseif ($formatType -eq "ValueList")
 		{
@@ -383,6 +403,12 @@ elseif ($toFormat)
 	# add fmClip to data object
 	# don't auto-convert to other formats
 	$newClip.SetData($toFormat, $false, $fmClip)
+	if ($toFormat -eq "Mac-XMTH")
+	{
+		# FileMaker 21.1 and later paste a theme from "Mac-XMTH", and 20.3 and earlier from "Mac-",
+		# so write both, with the same data
+		$newClip.SetData("Mac-", $false, (New-Object System.IO.MemoryStream(,$fmClip.ToArray())))
+	}
 }
 else
 {
