@@ -277,9 +277,19 @@ if (! $fromFormat)
 		{
 			$toFormat = "Mac-XMSC"
 		}
-		elseif ($formatType -eq "Group") # script folder
+		elseif ($formatType -eq "Group") # a folder of scripts or custom functions
 		{
-			$toFormat = "Mac-XMSC"
+			# The first object that isn't a folder decides, looking into folders in folders, as
+			# FmClipTools does. A folder with only folders in it is pasted as scripts.
+			$firstObject = $result.Node.SelectSingleNode("/*/descendant::*[local-name() != 'Group' and not(ancestor::*[parent::*][local-name() != 'Group'])][1]")
+			if ($firstObject -and $firstObject.LocalName -eq "CustomFunction")
+			{
+				$toFormat = "Mac-XMFN"
+			}
+			else
+			{
+				$toFormat = "Mac-XMSC"
+			}
 		}
 		elseif ($formatType -eq "Theme")
 		{
