@@ -56,6 +56,7 @@ function Format-XML {
 	$sw = New-Object System.IO.StringWriter
 	$xmlsettings = New-Object System.Xml.XmlWriterSettings
 	$xmlsettings.NewLineHandling = "Entitize"
+	$xmlsettings.OmitXmlDeclaration = $true
 		# this is the setting that keeps new lines encoded vs converting to CRLF
 	if ($indentation) {
 		$xmlsettings.Indent = $true
@@ -84,6 +85,7 @@ function Unformat-XML {
 	$sw = New-Object System.IO.StringWriter
 	$xmlsettings = New-Object System.Xml.XmlWriterSettings
 	$xmlsettings.NewLineHandling = "Entitize"
+	$xmlsettings.OmitXmlDeclaration = $true
 	$writer = [System.Xml.Xmlwriter]::Create($sw, $xmlsettings)
 	$xmldoc.WriteContentTo($writer)
 	$writer.Flush()
