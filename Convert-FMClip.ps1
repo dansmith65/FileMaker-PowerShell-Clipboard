@@ -213,8 +213,15 @@ elseif ([System.Windows.Forms.Clipboard]::ContainsData("Mac-XMSC"))
 	$fromFormat = "Mac-XMSC"
 	$formatType = "Script"
 }
+elseif ([System.Windows.Forms.Clipboard]::ContainsData("Mac-XMTH"))
+{
+	# FileMaker 21.1 and later
+	$fromFormat = "Mac-XMTH"
+	$formatType = "Theme"
+}
 elseif ([System.Windows.Forms.Clipboard]::ContainsData("Mac-"))
 {
+	# FileMaker 20.3 and earlier
 	$fromFormat = "Mac-"
 	$formatType = "Theme"
 }
@@ -293,7 +300,8 @@ if (! $fromFormat)
 		}
 		elseif ($formatType -eq "Theme")
 		{
-			$toFormat = "Mac-"
+			# also written as "Mac-": see below
+			$toFormat = "Mac-XMTH"
 		}
 		elseif ($formatType -eq "ValueList")
 		{
@@ -395,6 +403,12 @@ elseif ($toFormat)
 	# add fmClip to data object
 	# don't auto-convert to other formats
 	$newClip.SetData($toFormat, $false, $fmClip)
+	if ($toFormat -eq "Mac-XMTH")
+	{
+		# FileMaker 21.1 and later paste a theme from "Mac-XMTH", and 20.3 and earlier from "Mac-",
+		# so write both, with the same data
+		$newClip.SetData("Mac-", $false, (New-Object System.IO.MemoryStream(,$fmClip.ToArray())))
+	}
 }
 else
 {
