@@ -1,3 +1,10 @@
+> [!WARNING]
+> **This project is deprecated.** Use [FileMaker-Clipboard](https://github.com/dansmith65/FileMaker-Clipboard) instead. It is cross-platform and **much** faster.
+>
+> I don't plan to maintain this project any more, but I will accept pull requests if others want to maintain it.
+
+
+
 ## Purpose
 
 Convert FileMaker clipboard format both to and from text. Either input will result in clipboard being able to be pasted into either FileMaker or a text editor.
@@ -35,8 +42,6 @@ Why would you want to do this?
    ```
    "C:\Path\To\ConvertAndPaste.vbs"
    ```
-
-If you use a Mac, this project isn't for you. You can Find a similar set of scripts written in AppleScript here: https://github.com/DanShockley/FmClipTools .
 
 
 
